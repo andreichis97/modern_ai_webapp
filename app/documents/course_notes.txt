@@ -1,0 +1,46 @@
+Frontend
+The frontend is the part of a web application that runs in the user's browser.
+It is usually implemented with HTML, CSS and JavaScript. The frontend sends
+HTTP requests to the backend and displays the received data.
+
+Backend
+The backend is the server-side part of a web application. It receives requests,
+runs business logic, communicates with databases or external APIs and returns
+responses, usually in JSON format.
+
+REST API
+A REST API exposes resources through HTTP endpoints. A client sends a request
+such as GET /api/hello or POST /api/summarize, and the server returns a response.
+
+Monolithic architecture
+A monolithic application keeps most functionality in one deployable unit. This
+is simple to build and understand, but large monoliths can become difficult to
+scale and maintain.
+
+Microservices architecture
+A microservices architecture splits a system into several smaller services. Each
+service usually owns a specific business capability and can be deployed
+independently. This increases flexibility but also adds operational complexity.
+
+Virtual machine
+A virtual machine emulates a complete computer with its own operating system.
+VMs are useful for strong isolation but are usually heavier than containers.
+
+Container
+A container packages application code, dependencies and runtime configuration.
+Containers share the host operating system kernel, so they are usually lighter
+than virtual machines.
+
+Docker
+Docker is a platform used to build images and run containers. A Dockerfile
+contains the instructions used to build an image.
+
+Docker Compose
+Docker Compose lets developers define and run multiple containers using a YAML
+file. It is useful when an application needs a backend, database, cache or other
+services.
+
+CI/CD
+CI/CD means Continuous Integration and Continuous Delivery or Deployment. A
+typical pipeline can install dependencies, run tests, build a Docker image and
+optionally deploy the application.

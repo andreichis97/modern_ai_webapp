@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern AI Web App Demo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 0;
+            color: #d1d5db;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .server-panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .server-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .server-url-input {
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .card p {
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button.secondary {
+            background: #374151;
+        }
+
+        button.secondary:hover {
+            background: #1f2937;
+        }
+
+        .response-box {
+            margin-top: 14px;
+            background: #0f172a;
+            color: #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 90px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 13px;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .status-ok {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .status-error {
+            color: #b91c1c;
+            font-weight: bold;
+        }
+
+        footer {
+            max-width: 1100px;
+            margin: 20px auto 40px auto;
+            padding: 0 16px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Modern AI Web App Demo</h1>
+        <p>Simple HTML frontend calling a Flask backend API with agent-based endpoints.</p>
+    </header>
+
+    <main>
+        <section class="server-panel">
+            <label for="serverUrl">Backend server URL</label>
+
+            <div class="server-row">
+                <input
+                    id="serverUrl"
+                    class="server-url-input"
+                    type="text"
+                    value="http://localhost:5000"
+                />
+
+                <button class="secondary" onclick="checkHealth()">Check /health</button>
+                <button class="secondary" onclick="callHello()">Call /api/hello</button>
+            </div>
+
+            <div id="serverStatus" class="hint">
+                Start the Flask server first, then check the connection.
+            </div>
+
+            <div id="generalResponse" class="response-box">Responses from /health and /api/hello will appear here.</div>
+        </section>
+
+        <section class="grid">
+            <div class="card">
+                <h2>Document Agent</h2>
+                <p>
+                    Sends a question to <strong>/api/document</strong>.
+                    The backend can search local course notes or explain a course topic.
+                </p>
+
+                <label for="documentQuery">Question</label>
+                <textarea id="documentQuery">What is Docker?</textarea>
+
+                <button onclick="sendDocumentRequest()">Ask document agent</button>
+
+                <div id="documentResponse" class="response-box">Document response will appear here.</div>
+            </div>
+
+            <div class="card">
+                <h2>Research Agent</h2>
+                <p>
+                    Sends a request to <strong>/api/research</strong>.
+                    The current backend uses mock web results, so it is safe for classroom and Docker demos.
+                </p>
+
+                <label for="researchQuery">Research query</label>
+                <textarea id="researchQuery">Find information about Flask and Docker.</textarea>
+
+                <button onclick="sendResearchRequest()">Ask research agent</button>
+
+                <div id="researchResponse" class="response-box">Research response will appear here.</div>
+            </div>
+
+            <div class="card">
+                <h2>Classifier Agent</h2>
+                <p>
+                    Sends a message to <strong>/api/classify</strong>.
+                    This shows how a backend can classify and route user requests.
+                </p>
+
+                <label for="classifyMessage">Message</label>
+                <textarea id="classifyMessage">Can you summarize this Docker tutorial?</textarea>
+
+                <button onclick="sendClassifyRequest()">Classify request</button>
+
+                <div id="classifyResponse" class="response-box">Classifier response will appear here.</div>
+            </div>
+
+            <div class="card">
+                <h2>Summarizer Agent</h2>
+                <p>
+                    Sends text to <strong>/api/summarize</strong>.
+                    The backend can return a short summary or a bullet-point summary.
+                </p>
+
+                <label for="summaryText">Text to summarize</label>
+                <textarea id="summaryText">A modern web application usually has a frontend, a backend and sometimes a database. The frontend runs in the browser and communicates with the backend through HTTP requests. The backend exposes API endpoints and returns responses, commonly in JSON format. Docker can package the application so that it runs consistently in different environments.</textarea>
+
+                <button onclick="sendSummarizeRequest()">Summarize text</button>
+
+                <div id="summarizeResponse" class="response-box">Summary response will appear here.</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Teaching focus: frontend &rarr; HTTP request &rarr; Flask API &rarr; backend logic / agent &rarr; JSON response &rarr; frontend display.
+    </footer>
+
+    <script>
+        function getServerUrl() {
+            /*
+                Reads the backend URL from the input field.
+
+                The replace removes trailing slashes so that:
+                http://localhost:5000/
+                becomes:
+                http://localhost:5000
+
+                This prevents accidental URLs like:
+                http://localhost:5000//api/hello
+            */
+            return document.getElementById("serverUrl").value.replace(/\/+$/, "");
+        }
+
+        function formatJson(data) {
+            /*
+                Converts a JavaScript object into readable formatted JSON.
+
+                JSON.stringify(data, null, 2) means:
+                - convert data to JSON
+                - no custom replacer function
+                - use 2 spaces for indentation
+            */
+            return JSON.stringify(data, null, 2);
+        }
+
+        function showLoading(elementId) {
+            document.getElementById(elementId).textContent = "Loading...";
+        }
+
+        function showResponse(elementId, data) {
+            document.getElementById(elementId).textContent = formatJson(data);
+        }
+
+        function showError(elementId, error) {
+            document.getElementById(elementId).textContent =
+                "Error:\n" + error.message + "\n\nCheck that the Flask server is running and CORS is enabled.";
+        }
+
+        async function callApi(path, method = "GET", body = null) {
+            /*
+                Generic API caller used by all buttons.
+
+                This keeps the rest of the code short and makes the request/response
+                model easier to explain to students.
+            */
+            const options = {
+                method: method,
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            };
+
+            if (body !== null) {
+                options.body = JSON.stringify(body);
+            }
+
+            const response = await fetch(getServerUrl() + path, options);
+
+            /*
+                The server usually returns JSON. If the status is an error, we still
+                try to read the JSON body because Flask may return useful details.
+            */
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status + ": " + JSON.stringify(data));
+            }
+
+            return data;
+        }
+
+        async function checkHealth() {
+            const status = document.getElementById("serverStatus");
+            showLoading("generalResponse");
+
+            try {
+                const data = await callApi("/health");
+                status.innerHTML = '<span class="status-ok">Server is reachable.</span>';
+                showResponse("generalResponse", data);
+            } catch (error) {
+                status.innerHTML = '<span class="status-error">Server connection failed.</span>';
+                showError("generalResponse", error);
+            }
+        }
+
+        async function callHello() {
+            showLoading("generalResponse");
+
+            try {
+                const data = await callApi("/api/hello");
+                showResponse("generalResponse", data);
+            } catch (error) {
+                showError("generalResponse", error);
+            }
+        }
+
+        async function sendDocumentRequest() {
+            showLoading("documentResponse");
+
+            const query = document.getElementById("documentQuery").value;
+
+            try {
+                const data = await callApi("/api/document", "POST", { query: query });
+                showResponse("documentResponse", data);
+            } catch (error) {
+                showError("documentResponse", error);
+            }
+        }
+
+        async function sendResearchRequest() {
+            showLoading("researchResponse");
+
+            const query = document.getElementById("researchQuery").value;
+
+            try {
+                const data = await callApi("/api/research", "POST", { query: query });
+                showResponse("researchResponse", data);
+            } catch (error) {
+                showError("researchResponse", error);
+            }
+        }
+
+        async function sendClassifyRequest() {
+            showLoading("classifyResponse");
+
+            const message = document.getElementById("classifyMessage").value;
+
+            try {
+                const data = await callApi("/api/classify", "POST", { message: message });
+                showResponse("classifyResponse", data);
+            } catch (error) {
+                showError("classifyResponse", error);
+            }
+        }
+
+        async function sendSummarizeRequest() {
+            showLoading("summarizeResponse");
+
+            const text = document.getElementById("summaryText").value;
+
+            try {
+                const data = await callApi("/api/summarize", "POST", { text: text });
+                showResponse("summarizeResponse", data);
+            } catch (error) {
+                showError("summarizeResponse", error);
+            }
+        }
+    </script>
+</body>
+</html>
